@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password - LearnHub</title>
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .btn-center {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .btn-save {
+            background: #68D391; /* Light green to match the image exactly */
+            color: black;
+            border: 1px solid #48BB78;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="padding-bottom: 50px;">
+            <h2 style="margin-bottom: 30px;">Reset Password</h2>
+            
+            <form id="resetForm">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="input-group">
+                    <label>Create Password</label>
+                    <div style="position:relative;">
+                        <input type="password" id="newPassword" placeholder="Enter your password" style="width:100%; padding-right:40px;" required>
+                        <div class="eye-icon" style="position:absolute; right:15px; top:50%; transform:translateY(-50%); cursor:pointer; color:#4A5568;" onclick="togglePassword('newPassword')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <div style="position:relative;">
+                        <input type="password" id="confirmPassword" placeholder="Confirm Password" style="width:100%; padding-right:40px;" required>
+                        <div class="eye-icon" style="position:absolute; right:15px; top:50%; transform:translateY(-50%); cursor:pointer; color:#4A5568;" onclick="togglePassword('confirmPassword')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-center">
+                    <button type="submit" class="btn-save">Save</button>
+                </div>
+            </form>
+            
+            <div class="auth-card-footer" style="margin-top: 20px;">
+                 <a href="student-login.html" class="back-link">&larr; Back to Login</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function togglePassword(id) {
+            const el = document.getElementById(id);
+            const wrapper = el.parentElement;
+            const svg = wrapper.querySelector('svg');
+            if (el.type === 'password') {
+                el.type = 'text';
+                svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+            } else {
+                el.type = 'password';
+                svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+            }
+        }
+
+        document.getElementById('resetForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const pwd = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            
+            if (pwd !== confirm) {
+                alert("Passwords do not match!");
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, newPassword: pwd })
+                });
+
+                if (res.ok) {
+                    alert("Password changed successfully");
+                    window.location.href = 'student-login.html';
+                } else {
+                    const data = await res.json();
+                    alert("Error: " + (data.message || "Failed to reset password"));
+                }
+            } catch (err) {
+                alert("Network error");
+            }
+        });
+    </script>
+</body>
+</html>

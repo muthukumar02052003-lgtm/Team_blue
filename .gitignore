@@ -1,0 +1,17 @@
+
+# Maven build output
+target/
+
+# Logs
+*.log
+build_log.txt
+build_error.log
+compile.log
+
+# Runtime files
+uploads/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
